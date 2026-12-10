@@ -1,3 +1,5 @@
+import { riskGlyph } from './risk-glyphs.js';
+
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#review');
 const reviewForm = document.querySelector('#review-form');
@@ -88,12 +90,15 @@ function overview(benchmark, summary, pending) {
   const list = document.getElementById('pending-list');
   if (!pending.length) list.append(node('p', 'No hay casos pendientes. Puedes generar una evaluación con los prototipos.', 'empty'));
   for (const entry of pending) {
-    const row = node('a', undefined, 'pending-row');
-    row.href = '#revisiones';
-    const description = node('div');
-    description.append(node('strong', 'Caso ' + shortId(entry.transaction_id)),
+    const row = node('button', undefined, 'pending-row');
+    row.type = 'button';
+    row.addEventListener('click', () => openReview(entry));
+    const description = node('span', undefined, 'pending-description');
+    description.append(node('strong', 'Revisar caso ' + shortId(entry.transaction_id)),
       node('small', originLabels[entry.origin] + ' · ' + date.format(new Date(entry.evaluated_at))));
-    row.append(description, node('span', decimals.format(entry.score), 'badge review'));
+    const score = node('span', decimals.format(entry.score), 'badge review');
+    score.setAttribute('aria-label', 'Puntuación ' + decimals.format(entry.score));
+    row.append(riskGlyph('review'), description, score);
     list.append(row);
   }
   const comparison = document.getElementById('comparison');
@@ -108,6 +113,7 @@ function overview(benchmark, summary, pending) {
 
 function showResult(value) {
   const panel = document.getElementById('result');
+  if (!panel) return;
   panel.replaceChildren(node('h2', 'Resultado'));
   if (!value) return;
   if (value instanceof Error) {
@@ -137,7 +143,9 @@ function evaluationForm(benchmark) {
   for (const example of benchmark.examples) {
     const row = node('button', undefined, 'example');
     row.type = 'button';
-    row.append(node('strong', example.label), node('span', 'Evaluar →'));
+    const descriptive = node('strong', example.label, 'example-name');
+    descriptive.prepend(riskGlyph(example.id === 0 ? 'habitual' : 'positive'));
+    row.append(descriptive, node('span', 'Evaluar →'));
     let id = null;
     row.addEventListener('click', async () => {
       let completed = false;

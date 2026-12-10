@@ -6,6 +6,8 @@ FraudGuard evalúa el riesgo de fraude en transacciones de tarjeta con caracter�
 
 ![Tablero FraudGuard con resultados de prueba y cola de revisión](docs/dashboard.png)
 
+[Evaluación de un prototipo con resultado para revisión](docs/evaluar.png)
+
 ## Ejecutar y probar
 
 Requisitos: Git, Python 3 y Docker con Compose v2.
