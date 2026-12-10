@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b29">
+  <title>FraudGuard · Evaluación de riesgo</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/workbench.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#resumen"><span class="brand-mark" aria-hidden="true"><b></b><b></b><b></b></span>FraudGuard</a>
+      <nav aria-label="Navegación principal">
+        <a href="#resumen" data-page="resumen">Resumen</a>
+        <a href="#evaluar" data-page="evaluar">Evaluar</a>
+        <a href="#revisiones" data-page="revisiones">Revisiones</a>
+      </nav>
+      <div class="top-tools"><span id="service"><i></i>Conectando</span><a href="/api/docs">Swagger ↗</a></div>
+    </div>
+  </header>
+  <main id="main"></main>
+  <dialog id="review" aria-labelledby="review-title">
+    <div class="dialog-head"><h2 id="review-title">Cerrar revisión</h2><button type="button" id="close-review" class="icon-close" aria-label="Cerrar">×</button></div>
+    <form id="review-form">
+      <label>Resultado<select name="outcome"><option value="confirmed_fraud">Fraude confirmado</option><option value="legitimate">Legítima</option></select></label>
+      <label>Nota de revisión<textarea name="note" minlength="3" maxlength="300" rows="3" required></textarea></label>
+      <p class="form-error" role="alert" hidden></p>
+      <button type="submit" class="primary">Cerrar caso</button>
+    </form>
+  </dialog>
+
+  <template id="overview-template">
+    <div class="heading">
+      <div><h1>Resumen de riesgo</h1><p>Resultados del modelo y estado de la revisión de transacciones.</p></div>
+      <a href="#evaluar" class="button primary">Evaluar transacción <span aria-hidden="true">↗</span></a>
+    </div>
+    <section class="metrics" aria-label="Indicadores del modelo">
+      <article class="card metric"><span>Precisión promedio</span><strong id="metric-ap"></strong><small>Área resumida de precisión y sensibilidad</small></article>
+      <article class="card metric"><span>Sensibilidad</span><strong id="metric-recall"></strong><small id="metric-recall-sub"></small></article>
+      <article class="card metric"><span>Precisión de alertas</span><strong id="metric-precision"></strong><small id="metric-precision-sub"></small></article>
+      <article class="card metric accent"><span>Revisiones pendientes</span><strong id="metric-pending"></strong><small id="metric-total"></small></article>
+    </section>
+    <div class="grid overview">
+      <section class="card card-pad">
+        <div class="section-title"><div><h2>Resultado en prueba</h2><p id="benchmark-subtitle"></p></div><span class="pill" id="model-name"></span></div>
+        <div class="confusion" id="confusion" aria-label="Matriz de confusión"></div>
+        <div class="threshold-strip"><span>Umbral fijado en validación</span><strong id="threshold-value"></strong></div>
+      </section>
+      <section class="card card-pad">
+        <div class="section-title"><div><h2>Cola de revisión</h2><p>Alertas pendientes de decisión humana.</p></div><a href="#revisiones" class="text-link">Ver cola →</a></div>
+        <div id="pending-list" class="pending-list"></div>
+      </section>
+    </div>
+    <section class="card table-card">
+      <div class="section-title"><div><h2>Comparación de modelos</h2><p>Selección por precisión promedio en validación temporal.</p></div></div>
+      <div class="scroll"><table><thead><tr><th>Modelo</th><th>AP validación</th><th>AP prueba</th><th>Precisión prueba</th><th>Sensibilidad prueba</th></tr></thead><tbody id="comparison"></tbody></table></div>
+    </section>
+  </template>
+
+  <template id="evaluate-template">
+    <div class="heading"><div><h1>Evaluar transacción</h1><p>Calcula la puntuación y registra la decisión de revisión.</p></div></div>
+    <div class="grid evaluate">
+      <section class="card card-pad">
+        <div class="section-title"><div><h2>Prototipos de demostración</h2><p>Valores agregados por clase en el conjunto de entrenamiento.</p></div></div>
+        <div id="examples"></div>
+        <div class="rule"></div>
+        <h2>Entrada manual</h2>
+        <form id="score-form">
+          <label>Características en JSON
+            <textarea id="features" rows="8" spellcheck="false" placeholder='{"V1": 0.12, …, "V28": 0.04, "Amount": 20.00}' required></textarea>
+          </label>
+          <p class="small muted">Incluye V1 a V28 y Amount según el esquema del benchmark.</p>
+          <button class="primary" type="submit">Calcular puntuación</button>
+        </form>
+      </section>
+      <section class="card card-pad result" id="result" aria-live="polite">
+        <h2>Resultado</h2><p class="empty">Ejecuta una evaluación para ver la decisión y su umbral.</p>
+      </section>
+    </div>
+  </template>
+
+  <template id="reviews-template">
+    <div class="heading"><div><h1>Revisiones</h1><p>Consulta el historial y cierra las alertas pendientes.</p></div></div>
+    <section class="card table-card">
+      <div class="section-title"><div><h2>Evaluaciones registradas</h2><p>Las entradas conservan su modelo y umbral originales.</p></div>
+        <label class="filter-label">Estado<select id="review-filter">
+          <option value="pending">Pendientes</option><option value="">Todas</option>
+          <option value="confirmed_fraud">Fraude confirmado</option><option value="legitimate">Legítimas</option>
+          <option value="not_required">Sin alerta</option>
+        </select></label></div>
+      <div id="reviews-content"></div>
+      <div id="review-pager" class="pager" hidden>
+        <button id="previous" class="secondary">Anterior</button><span id="page-count"></span><button id="next" class="secondary">Siguiente</button>
+      </div>
+    </section>
+  </template>
+</body>
+</html>

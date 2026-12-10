@@ -1,0 +1,42 @@
+name: FraudGuard CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start FastAPI and PostgreSQL
+        run: |
+          python3 scripts/configure.py
+          docker compose up -d --build --wait --wait-timeout 180
+      - name: Test model, API and review persistence
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm -u 0 --network "container:$api" \
+            -e FG_TEST_URL=http://127.0.0.1:8000 \
+            --mount "type=bind,src=$PWD/tests,dst=/checks,readonly" \
+            --mount "type=bind,src=$PWD/requirements-check.txt,dst=/requirements-check.txt,readonly" \
+            fraudguard:local sh -ec 'pip install -q --no-cache-dir -r /requirements-check.txt && python -m pytest -p no:cacheprovider -q /checks'
+      - name: Verify desktop and mobile workflows in Chromium
+        run: |
+          api=$(docker compose ps -q api)
+          docker run --rm --ipc=host --network "container:$api" \
+            -e FG_TEST_URL=http://127.0.0.1:8000 \
+            --mount "type=bind,src=$PWD/frontend-tests,dst=/project,readonly" \
+            mcr.microsoft.com/playwright:v1.57.0-noble \
+            bash -ec 'mkdir /suite; cp -r /project/. /suite; cd /suite; npm ci --no-audit; npm test'
+      - name: Collect service logs
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Stop the test stack
+        if: always()
+        run: docker compose down --volumes

@@ -1,0 +1,31 @@
+services:
+  db:
+    image: postgres:17.12-bookworm
+    environment: &database
+      POSTGRES_DB: ${POSTGRES_DB:-fraudguard}
+      POSTGRES_USER: ${POSTGRES_USER:-fraudguard}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run python scripts/configure.py first}
+    volumes:
+      - history:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 25
+  api:
+    image: fraudguard:local
+    build: .
+    environment:
+      <<: *database
+      FG_DB_HOST: db
+    ports: ["127.0.0.1:${FG_PORT:-8084}:8000"]
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/ready',timeout=3).close()"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+volumes:
+  history:

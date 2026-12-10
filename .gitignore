@@ -1,0 +1,10 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.log
+/data/
+/frontend-tests/node_modules/
+/frontend-tests/test-results/
+/frontend-tests/playwright-report/
