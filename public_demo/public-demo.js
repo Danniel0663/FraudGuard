@@ -35,7 +35,8 @@ function scorer(name, model) {
       }
       margin = Math.fround(margin + Math.fround(tree.split_conditions[index]));
     }
-    return Math.fround(sigmoid(margin));
+    // The XGBoost predictor uses single-precision arithmetic for the logistic transform.
+    return Math.fround(1 / Math.fround(1 + Math.fround(Math.exp(-margin))));
   };
 }
 
