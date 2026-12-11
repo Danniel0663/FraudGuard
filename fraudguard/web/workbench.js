@@ -16,7 +16,9 @@ let version = 0;
 let selectedCase = null;
 let filter = 'pending';
 let page = 0;
-let notice = '';
+let notice = document.body.dataset.publicDemo === 'true'
+  ? 'Demo pública. El modelo se ejecuta en tu navegador y el historial se guarda en este dispositivo.'
+  : '';
 const pageSize = 12;
 
 function node(tag, textValue, className) {
@@ -29,6 +31,9 @@ function node(tag, textValue, className) {
 function write(id, value) { document.getElementById(id).textContent = value; }
 
 async function api(path, options = {}) {
+  if (document.body.dataset.publicDemo === 'true') {
+    return (await import('./public-demo.js')).demoRequest(path, options);
+  }
   const response = await fetch('/api/v1' + path, {
     ...options,
     headers: { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}) },

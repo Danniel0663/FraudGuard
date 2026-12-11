@@ -4,6 +4,10 @@ FraudGuard evalúa el riesgo de fraude en transacciones de tarjeta con caracter�
 
 [![FraudGuard CI](https://github.com/Danniel0663/FraudGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/Danniel0663/FraudGuard/actions/workflows/ci.yml)
 
+**[Abrir demo pública](https://danniel0663.github.io/FraudGuard/)** · Sin registro
+
+Puedes ejecutar los prototipos, ingresar variables anonimizadas manualmente y cerrar alertas con una nota. La demo usa el modelo entrenado que se distribuye en el repositorio y guarda las decisiones en este navegador. Para entrenar los modelos, probar la API y guardar el historial en PostgreSQL, ejecuta el entorno local.
+
 ![Tablero FraudGuard con resultados de prueba y cola de revisión](docs/dashboard.png)
 
 [Evaluación de un prototipo con resultado para revisión](docs/evaluar.png)

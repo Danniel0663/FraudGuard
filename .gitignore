@@ -8,3 +8,4 @@ __pycache__/
 /frontend-tests/node_modules/
 /frontend-tests/test-results/
 /frontend-tests/playwright-report/
+/_site/
